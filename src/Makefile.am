@@ -323,11 +323,24 @@ nodist_tt_xform_SOURCES = tt-xform.cpp TimedText_Transform.h
 tt_xform_LDADD = libasdcp.la
 endif
 
+# regression test for AS_02 IAB ReadFrame buffer growth
+if USE_AS_02
+check_PROGRAMS += as-02-iab-readframe-test
+as_02_iab_readframe_test_SOURCES = as-02-iab-readframe-test.cpp
+as_02_iab_readframe_test_LDADD = libas02.la libasdcp.la libkumu.la
+endif
+
 
 # list of test scripts to execute during "make check"
-TESTS = rng-tst.sh gen-tst.sh \
+TEST_SHELL_FILES = rng-tst.sh gen-tst.sh \
 	jp2k-tst.sh jp2k-crypt-tst.sh jp2k-stereo-tst.sh jp2k-stereo-crypt-tst.sh \
 	wav-tst.sh wav-crypt-tst.sh mpeg-tst.sh mpeg-crypt-tst.sh
+TESTS = $(TEST_SHELL_FILES)
+if USE_AS_02
+TESTS += as-02-iab-readframe-test
+# default output file of the test, which make check runs without arguments
+CLEANFILES = as-02-iab-readframe-test.mxf
+endif
 
 # environment variables to pass to above tests
 TESTS_ENVIRONMENT = BUILD_DIR="." TEST_FILES=../tests TEST_FILE_PREFIX=DCPd1-M1 \
@@ -335,7 +348,7 @@ TESTS_ENVIRONMENT = BUILD_DIR="." TEST_FILES=../tests TEST_FILE_PREFIX=DCPd1-M1 
 	JP2K_PREFIX=MM_2k_XYZ_
 
 # files to include in the distribution that automake doesn't automatically include
-EXTRA_DIST = fips-186-test-harness.pl $(TESTS) ../README.cmake ../CMakeLists.txt  CMakeLists.txt dirent_win.h
+EXTRA_DIST = fips-186-test-harness.pl $(TEST_SHELL_FILES) ../README.cmake ../CMakeLists.txt  CMakeLists.txt dirent_win.h
 if !FREEDIST
 if DEV_HEADERS
 EXTRA_DIST += $(nodist_libasdcp_la_SOURCES) $(nodist_tt_xform_SOURCES)
